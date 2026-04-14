@@ -27,13 +27,15 @@
                 <!-- Cart Items -->
                 <div class="card mb-4">
                     <div class="card-body">
-                        <div class="row cart-item mb-3" v-for="(menuItem, menuIndex) in menuItems" :key="menuItem.id">
+                        <h5 class="card-title mb-3">Menu</h5>
+                        <div class="row menu-item mb-4 pb-3 border-bottom" v-for="(menuItem, menuIndex) in menuItems" :key="menuItem.id">
                             <div class="col-md-3">
-                                <img v-bind:src="menuItem.img" class="img-fluid rounded-3" alt="Cotton T-shirt">
+                                <img v-bind:src="menuItem.img" class="img-fluid rounded-3" alt="Burger">
                             </div>
                             <div class="col-md-5">
                                 <h5 class="card-title">{{menuItem.name}}</h5>
-                                <p class="text-muted">{{menuItem.description}}</p>
+                                <p class="text-muted small">{{menuItem.description}}</p>
+                                <p class="fw-bold">${{menuItem.basePrice.toFixed(2)}}</p>
                                 <div class="options mt-2">
                                     <small class="text-secondary">Add-ons:</small>
                                     <div v-for="(option, optIndex) in menuItem.options" class="form-check form-check-inline">
@@ -42,22 +44,19 @@
                                     </div>
                                 </div>
                             </div>
-                            <div class="col-md-2">
-                                <div class="input-group">
-                                    <button @click="decrement(menuIndex)" class="btn btn-outline-secondary btn-sm" type="button">-</button>
-                                    <input v-model="menuItem.amount" style="max-width:100px" type="text"
-                                        class="form-control  form-control-sm text-center quantity-input">
-                                    <button @click="increment(menuIndex)" class="btn btn-outline-secondary btn-sm" type="button">+</button>
+                            <div class="col-md-4">
+                                <div class="mb-3">
+                                    <label class="small text-secondary">Qty:</label>
+                                    <div class="input-group">
+                                        <button @click="decrement(menuIndex)" class="btn btn-outline-secondary btn-sm" type="button">-</button>
+                                        <input v-model.number="menuItem.amount" style="max-width:80px" type="number" min="1"
+                                            class="form-control form-control-sm text-center quantity-input">
+                                        <button @click="increment(menuIndex)" class="btn btn-outline-secondary btn-sm" type="button">+</button>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-2 text-end">
-                                <p class="fw-bold">${{ getItemPrice(menuItem).toFixed(2) }}</p>
-                                <button @click="removeItem(menuIndex)" class="btn btn-sm btn-outline-danger">
-                                    <i class="bi bi-trash"></i>
-                                </button>
+                                <button @click="addToCart(menuIndex)" class="btn btn-sm btn-primary w-100">Add to Cart</button>
                             </div>
                         </div>
-                        <hr>
                     </div>
 
                 </div>
@@ -82,10 +81,17 @@
                     <div class="card-body">
                         <h5 class="card-title mb-4">Order Summary</h5>
                         <div class="mb-3">
-                            <h6>Items:</h6>
-                            <div v-for="item in menuItems" v-if="item.amount > 0" class="d-flex justify-content-between small mb-1">
-                                <span>{{ item.name }} x{{ item.amount }} <span v-if="item.selectedOptions.length > 0">({{ item.selectedOptions.join(', ') }})</span></span>
-                                <span>${{ getItemPrice(item).toFixed(2) }}</span>
+                            <h6>Items in Cart:</h6>
+                            <div v-if="cart.length === 0" class="text-muted small">No items added yet</div>
+                            <div v-for="(item, index) in cart" :key="index" class="d-flex justify-content-between small mb-2 pb-2 border-bottom">
+                                <div>
+                                    <div>{{ item.name }} x{{ item.quantity }}</div>
+                                    <div v-if="item.selectedOptions.length > 0" class="text-muted small">{{ item.selectedOptions.join(', ') }}</div>
+                                </div>
+                                <div class="text-end">
+                                    <div>${{ ((item.basePrice + item.selectedOptions.reduce((sum, optName) => { let opt = item.options.find(o => o.name === optName); return sum + (opt ? opt.price : 0); }, 0)) * item.quantity).toFixed(2) }}</div>
+                                    <button @click="removeItem(index)" class="btn btn-sm btn-outline-danger mt-1">Remove</button>
+                                </div>
                             </div>
                         </div>
                         <hr>

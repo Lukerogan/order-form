@@ -99,19 +99,20 @@ const app = new Vue({
 ],
 couponCode: '',
 appliedCoupon: null,
-couponMessage: ''
+couponMessage: '',
+cart: []
             
     },
     computed:{
         
         cartSubtotal(){
             let total=0;
-            for (let i = 0; i<this.menuItems.length; i++){
-                let addonPrice = this.menuItems[i].selectedOptions.reduce((sum, optName) => {
-                    let opt = this.menuItems[i].options.find(o => o.name === optName);
+            for (let i = 0; i<this.cart.length; i++){
+                let addonPrice = this.cart[i].selectedOptions.reduce((sum, optName) => {
+                    let opt = this.cart[i].options.find(o => o.name === optName);
                     return sum + (opt ? opt.price : 0);
                 }, 0);
-                total += (this.menuItems[i].basePrice + addonPrice) * this.menuItems[i].amount;
+                total += (this.cart[i].basePrice + addonPrice) * this.cart[i].quantity;
             }
             return total;
         },
@@ -155,7 +156,23 @@ couponMessage: ''
             }
         },
         removeItem(index) {
-            this.menuItems[index].amount = 0;
+            this.cart.splice(index, 1);
+        },
+        addToCart(menuIndex) {
+            let menuItem = this.menuItems[menuIndex];
+            let cartItem = {
+                id: menuItem.id + '_' + Date.now(),
+                name: menuItem.name,
+                description: menuItem.description,
+                basePrice: menuItem.basePrice,
+                img: menuItem.img,
+                options: menuItem.options,
+                selectedOptions: [...menuItem.selectedOptions],
+                quantity: menuItem.amount
+            };
+            this.cart.push(cartItem);
+            menuItem.amount = 1;
+            menuItem.selectedOptions = [];
         },
         applyPromoCode() {
             if (this.couponCode === 'SAVE10') {
@@ -167,13 +184,8 @@ couponMessage: ''
             } else {
                 this.appliedCoupon = null;
                 this.couponMessage = 'Invalid promo code.';
-            }        },
-        getItemPrice(item) {
-            let addonPrice = item.selectedOptions.reduce((sum, optName) => {
-                let opt = item.options.find(o => o.name === optName);
-                return sum + (opt ? opt.price : 0);
-            }, 0);
-            return (item.basePrice + addonPrice) * item.amount;        }
+            }
+        }
     }
     
     
