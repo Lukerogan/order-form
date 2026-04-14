@@ -33,10 +33,10 @@ body {
     border-radius: 0;
 }
 
-.input-group .form-control {
-    border-radius: 0;
+.options .form-check {
+    margin-right: 10px;
 }
 
-.text-muted {
-    color: #6c757d !important;
+.options .form-check-input {
+    margin-top: 0.1rem;
 }
